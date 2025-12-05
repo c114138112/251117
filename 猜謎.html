@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卡通猜謎王 - Cartoon Guessr</title>
+    
+    <style>
+        body {
+            font-family: 'Arial', 'Microsoft JhengHei', sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #ff6347; /* 番茄紅 */
+            margin-bottom: 5px;
+        }
+
+        /* 標語與圖片 */
+        #home-image {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            border-radius: 10px;
+            margin: 15px auto;
+            display: block;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        #description {
+            margin-bottom: 30px;
+            color: #666;
+        }
+
+        /* 選項按鈕通用樣式 */
+        .option-button {
+            padding: 15px 25px;
+            margin: 10px;
+            border: 2px solid #4682b4; /* 鋼藍色 */
+            background-color: #fff;
+            color: #4682b4;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option-button:hover {
+            background-color: #4682b4;
+            color: #fff;
+        }
+
+        /* 難度選項 (圓弧外框，並排) */
+        #difficulty-options {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        #difficulty-options .option-button {
+            flex-grow: 1;
+            max-width: 200px;
+            border-radius: 25px; /* 圓弧外框 */
+        }
+
+        /* 題目類型選項 (方型外框，不並排) */
+        #category-options {
+            display: flex;
+            flex-direction: column; /* 不並排 */
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        #category-options .option-button {
+            width: 80%;
+            border-radius: 8px; /* 方型外框 */
+        }
+
+        /* 題目頁面樣式 */
+        #quiz-page {
+            text-align: left;
+        }
+
+        #progress-bar {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff6347;
+            margin-bottom: 20px;
+        }
+
+        /* 新增：圖片題目的樣式 */
+        #question-container {
+            background-color: #e6f7ff; /* 淺藍色背景 */
+            padding: 20px;
+            border: 3px solid #4682b4;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        #question-image {
+            max-width: 100%;
+            max-height: 250px; /* 限制圖片高度，防止過大 */
+            width: auto;
+            height: auto;
+            display: block;
+            margin: 0 auto 15px; /* 置中並增加下方間距 */
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        #question-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin: 0;
+        }
+
+        /* 選項按鈕 (田字順序) */
+        #answer-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 田字順序 */
+            gap: 20px;
+        }
+
+        #answer-options .option-button {
+            width: 100%;
+            margin: 0;
+            border-radius: 8px;
+            font-size: 18px;
+            min-height: 60px;
+        }
+
+        /* 測驗結果頁面 */
+        #result-page {
+            padding: 40px 20px;
+        }
+
+        #score-display {
+            font-size: 48px;
+            color: #28a745; /* 綠色 */
+            font-weight: bolder;
+            margin: 20px 0;
+        }
+
+        #restart-button {
+            background-color: #ff6347;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 30px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #restart-button:hover {
+            background-color: #e55337;
+        }
+
+        /* 隱藏/顯示頁面 */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="home-page" class="page active">
+            <h1>歡迎來到卡通猜謎王！</h1>
+            <img id="home-image" src="image/首頁.jpeg" alt="卡通代表圖片">
+            <p id="description">
+                測試你對經典與現代卡通的了解程度吧！從作品到人物，挑戰你的卡通知識！
+            </p>
+
+            <h2>選擇難度</h2>
+            <div id="difficulty-options">
+                <button class="option-button" data-difficulty="normal">普通版</button>
+                <button class="option-button" data-difficulty="advanced">進階版</button>
+            </div>
+
+            <h2>選擇題目類型</h2>
+            <div id="category-options">
+                <button class="option-button" data-category="work">卡通作品集</button>
+                <button class="option-button" data-category="character">卡通人物</button>
+            </div>
+            
+            <p style="margin-top:20px; color: #999;">* 請先選擇難度與題目類型後，遊戲才會自動開始。</p>
+        </div>
+
+        <div id="quiz-page" class="page">
+            <div id="progress-bar"></div> 
+            <div id="question-container">
+                <img id="question-image" src="" alt="猜猜這個卡通">
+                <p id="question-text">這是問題的文字描述。</p>
+            </div>
+            
+            <div id="answer-options">
+                <button class="option-button" data-index="0"></button>
+                <button class="option-button" data-index="1"></button>
+                <button class="option-button" data-index="2"></button>
+                <button class="option-button" data-index="3"></button>
+            </div>
+        </div>
+
+        <div id="result-page" class="page">
+            <h2>測驗完成！</h2>
+            <p>你獲得的總分是：</p>
+            <div id="score-display">0 分</div>
+            <p id="score-comment">你的評論將會在這裡顯示。</p>
+            <button id="restart-button">重新開始</button>
+        </div>
+    </div>
+
+    <script>
+        const allQuestions = {
+            normal: {
+                work: [
+                    // 圖片題：卡通作品
+                    { 
+                        img_path: "image/普通作品1-探險活寶.png", 
+                        text: "這是哪部卡通作品？", 
+                        a: "探險活寶", 
+                        options: ["探險活寶", "海綿寶寶", "飛天小女警", "辛普森家庭"] 
+                    },
+                    {
+                        img_path: "image/普通作品2-大鼻.jpeg", 
+                        text: "此人物出自哪部卡通？",
+                        a: "大鼻與酷蒂", 
+                        options: ["大鼻與酷蒂", "膽小狗英雄", "飛天小女警", "玩具總動員"] 
+                    },
+                    { 
+                        img_path: "image/普通作品3-小捲毛.JPG", 
+                        text: "這溫馨的場景出自？",
+                        a: "神臍小捲毛", 
+                        options: ["天才阿公", "神獸傳奇", "神臍小捲毛", "我愛阿噗"] 
+                    },
+                    { 
+                        img_path: "image/普通作品4-豆豆先生.jpeg", 
+                        text: "這是卡通頻道的哪一部經典作品？",
+                        a: "豆豆先生", 
+                        options: ["獅子王", "霹靂特警貓", "大力水手", "豆豆先生"] 
+                    },
+                    { 
+                        img_path: "image/普通作品5-天兵公園.JPG", 
+                        text: "這是哪個作品的代表？",
+                        a: "天兵公園", 
+                        options: ["探險活寶", "天兵公園", "埃及王子", "遊戲王"] 
+                    },
+
+                    { 
+                        img_path: "image/普通作品6-肥貓.jpeg", 
+                        text: "這是哪部作品？",
+                        a: "肥貓鬥小強", 
+                        options: ["無敵神貓", "肥貓鬥小強", "旋風忍者", "神獸傳奇"] 
+                    },
+                    { 
+                        img_path: "image/普通作品7-玩偶.webp", 
+                        text: "這是哪部作品？",
+                        a: "玩偶遊戲", 
+                        options: ["愛酷一族", "玩咖歷險記", "玩偶遊戲", "小紅狐狸"] 
+                    },
+                    { 
+                        img_path: "image/普通作品8-飛天.avif", 
+                        text: "這是哪部作品？",
+                        a: "飛天小女警", 
+                        options: ["飛天小女警", "天兵公園", "微風小跟班", "校園搞怪王"] 
+                    },
+                    { 
+                        img_path: "image/普通作品9-愛吃.jpeg", 
+                        text: "這是哪部作品？",
+                        a: "愛吃鬼巧達", 
+                        options: ["探險活寶", "玩偶遊戲", "愛吃鬼巧達", "阿甘妙世界"] 
+                    },
+                    { 
+                        img_path: "image/普通作品10-阿甘.jpeg", 
+                        text: "這是哪部作品？",
+                        a: "阿甘妙世界", 
+                        options: ["孤島生存大亂鬥", "阿甘妙世界", "肥貓鬥小強", "菇菇人"] 
+                    },
+                    
+                ],
+                character: [
+                    // 圖片題：卡通人物
+                    { 
+                        img_path: "image/普通人物1-腫泡泡.jpg", 
+                        text: "請問她是誰？",
+                        a: "腫泡泡公主", 
+                        options: ["泡泡糖公主", "腫泡泡公主", "艾薇爾", "冰霸王"] 
+                    },
+                    { 
+                        img_path: "image/普通人物2-麗莎.webp", 
+                        text: "她是《辛普森家庭》中的哪位角色？",
+                        a: "麗莎", 
+                        options: ["霸子", "美枝", "荷馬", "麗莎"] 
+                    },
+                    { 
+                        img_path: "image/普通人物3-洛基.jpg", 
+                        text: "請問他是誰？",
+                        a: "洛基", 
+                        options: ["阿飛", "洛基", "班森", "阿達"] 
+                    },
+                    { 
+                        img_path: "image/普通人物4-胖達.jpg", 
+                        text: "請問牠是誰？",
+                        a: "胖達", 
+                        options: ["大大", "阿極", "胖達", "軟Ｑ"] 
+                    },
+                    { 
+                        img_path: "image/普通人物5-果醬.png", 
+                        text: "請問他是誰？",
+                        a: "果醬爺爺", 
+                        options: ["麵包爺爺", "奶油爺爺", "飯糰爺爺", "果醬爺爺"] 
+                    },
+                    { 
+                        img_path: "image/普通人物6-牙套.webp", 
+                        text: "請問她是誰？",
+                        a: "牙套妹", 
+                        options: ["牙套妹", "傻妞", "紅豆", "達仔"] 
+                    },
+                    { 
+                        img_path: "image/普通人物7-酷姬.jpg", 
+                        text: "請問她是誰？",
+                        a: "酷姬", 
+                        options: ["絲絲", "酷姬", "俏嬌娃", "羅賓"] 
+                    },
+                    { 
+                        img_path: "image/普通人物8-夢多.JPG", 
+                        text: "請問他是誰？",
+                        a: "夢多", 
+                        options: ["薯泥", "巧達", "夢多", "太妃"] 
+                    },
+                    { 
+                        img_path: "image/普通人物9-小班.webp", 
+                        text: "請問他是誰？",
+                        a: "田小班", 
+                        options: ["田小玟", "田馬克", "田小班", "田小柏"] 
+                    },
+                    { 
+                        img_path: "image/普通人物10-毛毛.jpg", 
+                        text: "請問她是誰？",
+                        a: "毛毛", 
+                        options: ["泡泡", "花花", "毛毛", "啾啾"] 
+                    },
+                ]
+            },
+            advanced: {
+                work: [
+                    // 進階版作品題目範例
+                    { 
+                        img_path: "image/進階作品1-小捲毛.jpg", 
+                        text: "這充滿奇幻氛圍的場景出自？",
+                        a: "神臍小捲毛", 
+                        options: ["天才阿公", "神獸傳奇", "神臍小捲毛", "我愛阿噗"] 
+                    },
+                    { 
+                        img_path: "image/進階作品2-大鼻與酷弟.jpeg", 
+                        text: "此人物出自哪部卡通？",
+                        a: "大鼻與酷蒂", 
+                        options: ["大鼻與酷蒂", "膽小狗英雄", "飛天小女警", "玩具總動員"] 
+                    },
+                    { 
+                        img_path: "image/進階作品3-豆豆先生.webp", 
+                        text: "這是哪部卡通作品？", 
+                        a: "豆豆先生", 
+                        options: ["探險活寶", "海綿寶寶", "飛天小女警", "豆豆先生"] 
+                    },
+                    
+                    { 
+                        img_path: "image/進階作品4-膽小.JPG", 
+                        text: "這是哪部卡通作品？", 
+                        a: "膽小狗英雄", 
+                        options: ["天兵公園", "海綿寶寶", "膽小狗英雄", "我愛阿噗"] 
+                    },
+                    { 
+                        img_path: "image/進階作品5-中華.jpg", 
+                        text: "這是哪部卡通作品？", 
+                        a: "中華一番", 
+                        options: ["阿甘正傳", "嬉皮校園", "中華一番", "豆豆先生"] 
+                    },
+                    { 
+                        img_path: "image/進階作品6-守護.jpeg", 
+                        text: "這是哪部卡通作品？", 
+                        a: "守護甜心", 
+                        options: ["玩偶遊戲", "守護甜心", "花樣明星", "海綿寶寶"] 
+                    },
+                    { 
+                        img_path: "image/進階作品7-海綿.jpg", 
+                        text: "這是哪部卡通作品？", 
+                        a: "海綿寶寶", 
+                        options: ["熊熊遇見你", "海綿寶寶", "飛天小女警", "神臍小捲毛"] 
+                    },
+                    { 
+                        img_path: "image/進階作品8-阿甘.JPG", 
+                        text: "這是哪部卡通作品？", 
+                        a: "阿甘妙世界", 
+                        options: ["閃電十一人", "阿甘妙世界", "阿甘正傳", "肥貓鬥小強"] 
+                    },
+                    { 
+                        img_path: "image/進階作品9-孤島.jpeg", 
+                        text: "這是哪部卡通作品？", 
+                        a: "孤島生存大亂鬥", 
+                        options: ["探險活寶", "孤島生存大亂鬥", "天兵公園", "豆豆先生"] 
+                    },
+                    { 
+                        img_path: "image/進階作品10-七龍珠.jpg", 
+                        text: "這是哪部卡通作品？", 
+                        a: "七龍珠", 
+                        options: ["長腿叔叔", "七龍珠", "阿拉蕾", "小雙俠"] 
+                    },
+
+                ],
+                character: [
+                    // 進階版人物題目範例
+                    { 
+                        img_path: "image/進階人物1-迪迪.jpg", 
+                        text: "請問他是誰？",
+                        a: "敵敵", 
+                        options: ["阿肥", "啾啾", "臭屁", "敵敵"] 
+                    },
+                    { 
+                        img_path: "image/進階人物2-大洋遊俠.jpeg", 
+                        text: "請問他是誰？",
+                        a: "大洋遊俠", 
+                        options: ["海超人", "大洋遊俠", "魔魟", "海盜阿西"] 
+                    },
+                    { 
+                        img_path: "image/進階人物3-滷肉.jpg", 
+                        text: "請問他是誰？",
+                        a: "魯肉王", 
+                        options: ["郭董", "魯肉王", "西蒙", "倫尼"] 
+                    },
+                    { 
+                        img_path: "image/進階人物4-魔甲斯.jpg", 
+                        text: "請問他是誰？",
+                        a: "魔賈斯", 
+                        options: ["惡怪剋", "魔賈斯", "大綱", "駭霸"] 
+                    },
+                    { 
+                        img_path: "image/進階人物5-志玲.png", 
+                        text: "請問她是誰？",
+                        a: "志玲", 
+                        options: ["鳥妹", "雲妹", "志玲", "尚美"] 
+                    },
+                    { 
+                        img_path: "image/進階人物6-六尾.png", 
+                        text: "請問她是誰？",
+                        a: "六尾", 
+                        options: ["冰九", "六尾", "偷兒狐", "火狐狸"] 
+                    },
+                    { 
+                        img_path: "image/進階人物7-嘉莉.jpg", 
+                        text: "請問她是誰？",
+                        a: "嘉莉", 
+                        options: ["嘉莉", "春嬌", "威森", "莎莎"] 
+                    },
+                    { 
+                        img_path: "image/進階人物8-尚恩.jpg", 
+                        text: "請問他是誰？",
+                        a: "尚恩", 
+                        options: ["尚恩", "畢查", "提米", "皮茲利"] 
+                    },
+                    { 
+                        img_path: "image/進階人物9-黑寡婦.jpg", 
+                        text: "請問她是誰？",
+                        a: "黑寡婦", 
+                        options: ["黑寡婦", "亞西", "月嬌", "艾莉塔"] 
+                    },
+                    { 
+                        img_path: "image/進階人物10-.jpg", 
+                        text: "請問她是誰？",
+                        a: "玫瑰", 
+                        options: ["玫瑰", "檸檬", "紫羅蘭", "亞子"] 
+                    },
+                ]
+            }
+        };
+
+        let currentDifficulty = null; 
+        let currentCategory = null;   
+        let questions = [];           
+        let currentQuestionIndex = 0; 
+        let score = 0;                
+        const MAX_QUESTIONS = 5;     
+        const SCORE_PER_QUESTION = 20; 
+
+        // --- DOM 元素快取 ---
+        const homePage = document.getElementById('home-page');
+        const quizPage = document.getElementById('quiz-page');
+        const resultPage = document.getElementById('result-page');
+        const difficultyOptions = document.getElementById('difficulty-options');
+        const categoryOptions = document.getElementById('category-options');
+        const progressBar = document.getElementById('progress-bar');
+
+        const questionImage = document.getElementById('question-image'); 
+        const questionText = document.getElementById('question-text');
+
+        const answerOptions = document.getElementById('answer-options');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreComment = document.getElementById('score-comment');
+        const restartButton = document.getElementById('restart-button');
+
+        // ------------------ 遊戲流程控制 -------------------
+        
+        function showPage(pageToShow) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            pageToShow.classList.add('active');
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function selectDifficulty(difficulty) {
+            currentDifficulty = difficulty;
+            difficultyOptions.querySelectorAll('.option-button').forEach(btn => {
+                btn.style.borderColor = (btn.dataset.difficulty === difficulty) ? '#ff6347' : '#4682b4';
+                btn.style.backgroundColor = (btn.dataset.difficulty === difficulty) ? '#ffe5e0' : '#fff';
+            });
+            checkReadyToStart();
+        }
+
+        function selectCategory(category) {
+            currentCategory = category;
+            categoryOptions.querySelectorAll('.option-button').forEach(btn => {
+                btn.style.borderColor = (btn.dataset.category === category) ? '#ff6347' : '#4682b4';
+                btn.style.backgroundColor = (btn.dataset.category === category) ? '#ffe5e0' : '#fff';
+            });
+            checkReadyToStart();
+        }
+
+        function checkReadyToStart() {
+            if (currentDifficulty && currentCategory) {
+                startQuiz();
+            }
+        }
+
+        /**
+         * 啟動測驗
+         */
+        function startQuiz() {
+            score = 0;
+            currentQuestionIndex = 0;
+
+            let availableQuestions = allQuestions[currentDifficulty][currentCategory];
+            
+            // 檢查題目數量是否足夠
+            if (availableQuestions.length === 0) {
+                alert("所選的難度與類型目前沒有題目，請選擇其他選項或新增題目！");
+                restartGame();
+                return;
+            }
+            
+            // 如果題目數量少於 MAX_QUESTIONS，則只出所有題目
+            if (availableQuestions.length < MAX_QUESTIONS) {
+                questions = shuffle([...availableQuestions]);
+            } else {
+                // 隨機選出 MAX_QUESTIONS 數量
+                questions = shuffle([...availableQuestions]).slice(0, MAX_QUESTIONS);
+            }
+            
+            showPage(quizPage);
+            renderQuestion();
+        }
+
+        /**
+         * 渲染當前題目到頁面 
+         */
+        function renderQuestion() {
+            if (currentQuestionIndex >= questions.length) { 
+                finishQuiz();
+                return;
+            }
+
+            const currentQ = questions[currentQuestionIndex];
+            
+            // 更新進度條
+            progressBar.textContent = `第 ${currentQuestionIndex + 1} 題 / 共 ${questions.length} 題`;
+            
+            // 顯示圖片和文字提示
+            questionImage.src = currentQ.img_path; 
+            questionImage.alt = currentQ.text;
+            questionText.textContent = currentQ.text; // 顯示額外文字提示
+
+            // 顯示選項 (洗牌選項，確保正確答案位置不固定)
+            const shuffledOptions = shuffle([...currentQ.options]);
+            
+            answerOptions.querySelectorAll('.option-button').forEach((btn, index) => {
+                btn.textContent = shuffledOptions[index];
+                btn.dataset.answer = shuffledOptions[index]; // 暫存選項內容
+                btn.style.backgroundColor = '#fff'; // 重置按鈕顏色
+                btn.disabled = false; // 啟用按鈕
+            });
+        }
+
+        function checkAnswer(selectedAnswer, selectedButton) {
+            const currentQ = questions[currentQuestionIndex];
+            const isCorrect = (selectedAnswer === currentQ.a);
+
+            // 禁用所有按鈕
+            answerOptions.querySelectorAll('.option-button').forEach(btn => {
+                btn.disabled = true;
+            });
+
+            if (isCorrect) {
+                score += SCORE_PER_QUESTION;
+                selectedButton.style.backgroundColor = '#d4edda'; // 淺綠色 (正確)
+            } else {
+                selectedButton.style.backgroundColor = '#f8d7da'; // 淺紅色 (錯誤)
+                // 標示出正確答案
+                answerOptions.querySelectorAll('.option-button').forEach(btn => {
+                    if (btn.textContent === currentQ.a) {
+                        btn.style.backgroundColor = '#c3e6cb'; // 更深的綠色
+                    }
+                });
+            }
+
+            // 延遲 1.5 秒後跳到下一題
+            setTimeout(() => {
+                currentQuestionIndex++;
+                renderQuestion();
+            }, 1500); 
+        }
+
+        function finishQuiz() {
+            showPage(resultPage);
+            scoreDisplay.textContent = `${score} 分`;
+            
+            const maxScore = questions.length * SCORE_PER_QUESTION;
+
+            let comment = '';
+            if (score === maxScore) {
+                comment = '你是真正的卡通大師！太厲害了！';
+            } else if (score >= maxScore * 0.7) { // 70-99 分 
+                comment = '表現優異！對卡通有很深的了解！';
+            } else if (score >= maxScore * 0.4) { // 40-60 分 
+                comment = '還不錯！繼續努力，多看看卡通吧！';
+            } else { // 0-20 分 
+                comment = '挑戰失敗，別灰心！多溫習一下經典卡通！';
+            }
+            scoreComment.textContent = comment;
+        }
+
+        function restartGame() {
+            currentDifficulty = null;
+            currentCategory = null;
+            difficultyOptions.querySelectorAll('.option-button').forEach(btn => {
+                btn.style.borderColor = '#4682b4';
+                btn.style.backgroundColor = '#fff';
+            });
+            categoryOptions.querySelectorAll('.option-button').forEach(btn => {
+                btn.style.borderColor = '#4682b4';
+                btn.style.backgroundColor = '#fff';
+            });
+            showPage(homePage);
+        }
+
+        // ------------------ 事件監聽 -------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 首頁：選擇難度 (使用事件委派)
+            difficultyOptions.addEventListener('click', (event) => {
+                const clickedButton = event.target.closest('button');
+                
+                if (clickedButton && difficultyOptions.contains(clickedButton)) {
+                    selectDifficulty(clickedButton.dataset.difficulty);
+                }
+            });
+
+            // 首頁：選擇題目類型 (使用事件委派)
+            categoryOptions.addEventListener('click', (event) => {
+                const clickedButton = event.target.closest('button');
+
+                if (clickedButton && categoryOptions.contains(clickedButton)) {
+                    selectCategory(clickedButton.dataset.category);
+                }
+            });
+
+            // 題目頁：選擇答案 (使用事件委派)
+            answerOptions.addEventListener('click', (event) => {
+                const clickedButton = event.target.closest('button');
+
+                if (clickedButton && clickedButton.dataset.answer && !clickedButton.disabled) {
+                    checkAnswer(clickedButton.dataset.answer, clickedButton);
+                }
+            });
+
+            // 結果頁：重新開始
+            restartButton.addEventListener('click', restartGame);
+
+            // 初始顯示首頁
+            showPage(homePage);
+        });
+    </script>
+</body>
+</html>

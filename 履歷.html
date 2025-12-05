@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>您的姓名 - 專業履歷網站</title>
+
+    <style>
+        
+        :root {
+            --main-bg-color: #fcfcfc;          
+            --left-column-bg: #54403b;         
+            --right-column-bg: #fdf5f5;        
+            --text-dark: #333;                
+            --text-light: #fff;                
+            --accent-blue: #625562;            
+            --accent-pink: #7b5555;            
+            --border-light-grey: #eee;         
+            --timeline-line: #d1d1d1;          
+            --timeline-dot: #b2b2b2;           
+        }
+           body {
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, '微軟正黑體', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--main-bg-color);
+            line-height: 1.6;
+            font-size: 15px;
+            color: var(--text-dark);
+        }
+        a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* --- 履歷容器 --- */
+        .resume-container {
+            display: flex; /* 啟用 Flexbox 佈局 */
+            max-width: 1000px; /* 履歷最大寬度 */
+            margin: 30px auto; /* 履歷在頁面中置中，上下有間距 */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* 輕微陰影 */
+            min-height: 1000px; /* 最小高度，確保視覺平衡 */
+            background-color: var(--main-bg-color);
+            position: relative; /* 為了絕對定位的幾何圖形 */
+            overflow: hidden; /* 隱藏超出容器的幾何圖形 */
+        }
+
+        /* --- 左側欄 --- */
+        .left-column {
+            flex: 0 0 350px; /* 固定寬度 */
+            background-color: var(--left-column-bg);
+            color: var(--text-light);
+            padding: 40px 30px;
+            box-sizing: border-box; /* 確保 padding 不會增加總寬度 */
+            position: relative; /* 為了內部的幾何圖形 */
+            z-index: 2; /* 確保內容在幾何圖形上方 */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .contact-info, .skills-section, .hobbies-section {
+            margin-bottom: 30px;
+        }
+
+        .left-column h2 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 5px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .left-column h2::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 40px;
+            height: 3px;
+            background-color: rgba(255, 255, 255, 0.5); /* 淺色底線 */
+        }
+
+        .left-column .contact-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+        .left-column .contact-item .icon {
+            margin-right: 15px;
+            width: 24px; /* 圖標寬度 */
+            height: 24px; /* 圖標高度 */
+            background-color: rgba(255, 255, 255, 0.2); /* 模擬圖標背景 */
+            border-radius: 50%; /* 圓形圖標 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1em; /* 圖標文字大小 */
+            color: var(--text-light);
+            /* 如果要用文字模擬圖標，可以放一個字母或簡單符號 */
+        }
+        .left-column .contact-item a {
+            color: var(--text-light);
+        }
+
+        .skills-list {
+            list-style: none;
+            padding: 0;
+        }
+        .skills-list li {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .skills-list li span:last-child {
+            /* 模擬技能熟練度條，這裡用文字表示 */
+            font-weight: bold;
+        }
+        /* 由於不放圖標，這裡只能用文字或簡單符號模擬 */
+        .contact-item .icon::before { content: 'i'; /* 資訊 */ }
+        .contact-item:nth-child(2) .icon::before { content: 'L'; /* 位置 */ }
+        .contact-item:nth-child(3) .icon::before { content: 'E'; /* 郵件 */ }
+        .contact-item:nth-child(4) .icon::before { content: 'S'; /* 技能 */ }
+
+
+        /* --- 右側欄 --- */
+        .right-column {
+            flex: 1; /* 佔據剩餘空間 */
+            background-color: var(--right-column-bg);
+            padding: 40px 50px;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 1; /* 確保在左側幾何圖形下方 */
+        }
+
+        .right-column h2 {
+            font-size: 1.8em;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid var(--accent-pink); /* 粉色強調底線 */
+            display: inline-block; /* 讓底線只作用於文字寬度 */
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .right-column h3 {
+            font-size: 1.2em;
+            color: var(--text-dark);
+            margin-top: 20px;
+            margin-bottom: 5px;
+        }
+        .right-column .duration {
+            font-style: italic;
+            color: #777;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .right-column ul {
+            list-style: none;
+            padding: 0;
+            margin-left: 15px; /* 為了時間軸線條預留空間 */
+        }
+        .right-column ul li {
+            position: relative;
+            margin-bottom: 10px;
+            padding-left: 20px; /* 文本與時間軸點的距離 */
+        }
+        .right-column ul li::before {
+            content: '•'; /* 使用自訂的圓點符號 */
+            color: var(--accent-blue); /* 圓點使用強調藍色 */
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        /* --- 頂部姓名區塊 (取代原圖片中的姓名和照片) --- */
+        .name-section {
+            background-color: var(--accent-blue); /* 藍色背景 */
+            color: var(--text-light);
+            text-align: center;
+            padding: 30px 20px;
+            position: relative; /* 為了絕對定位的簡介區塊 */
+            z-index: 3; /* 確保在所有幾何圖形上方 */
+            margin-bottom: 30px;
+        }
+        .name-section h1 {
+            font-size: 3em;
+            margin: 0;
+            letter-spacing: 2px;
+        }
+        .name-section .tagline {
+            font-size: 1.5em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        /* --- 簡介區塊 (模擬圖片中姓名下的簡介) --- */
+        .summary-section {
+            background-color: var(--right-column-bg);
+            padding: 25px 35px;
+            border: 1px solid var(--border-light-grey);
+            margin: 0 40px 30px 40px; /* 調整外邊距以模擬浮動效果 */
+            position: relative; /* 確保層次 */
+            z-index: 2;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-top: -50px; /* 往上疊在姓名區塊上 */
+        }
+        .summary-section h2 {
+             font-size: 1.4em;
+             color: var(--text-dark);
+             text-align: center;
+             margin-bottom: 15px;
+             border-bottom: 1px solid var(--border-light-grey);
+             padding-bottom: 10px;
+        }
+        .summary-section p {
+            font-size: 0.95em;
+            line-height: 1.7;
+            text-align: justify;
+        }
+
+
+        /* --- 時間軸樣式 --- */
+        .timeline {
+            position: relative;
+            margin-left: 20px; /* 留出時間軸線的空間 */
+            padding-left: 25px;
+            border-left: 2px solid var(--timeline-line); /* 垂直時間軸線 */
+        }
+        .timeline-item {
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -35px; /* 圓點在線的左邊 */
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            background-color: var(--timeline-dot);
+            border-radius: 50%;
+            border: 2px solid var(--right-column-bg); /* 讓圓點看起來嵌在背景裡 */
+        }
+        .timeline-item h3 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        .timeline-item .duration {
+            font-size: 0.85em;
+            color: #888;
+            margin-bottom: 10px;
+        }
+        .timeline-item ul {
+            margin-left: 0;
+            padding-left: 0;
+            list-style: none;
+        }
+        .timeline-item ul li {
+            position: relative;
+            padding-left: 15px;
+            margin-bottom: 5px;
+        }
+        .timeline-item ul li::before {
+            content: '–'; /* 短破折號作為清單點 */
+            color: var(--accent-pink);
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        /* --- 興趣區塊 (模擬圖片中的小圖標) --- */
+        .hobbies-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center; /* 興趣圖標置中 */
+        }
+        .hobby-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+        .hobby-item .icon-placeholder {
+            width: 50px;
+            height: 50px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8em;
+            color: var(--text-light);
+            font-weight: bold;
+        }
+
+        /* --- 頁腳 --- */
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-light-grey);
+            color: #95a5a6;
+            font-size: 0.8em;
+            clear: both; /* 清除浮動 */
+        }
+
+
+        /* --- 幾何形狀背景 (模擬圖片中的多邊形) --- */
+        .geometric-shape {
+            position: absolute;
+            background-color: var(--accent-blue);
+            opacity: 0.15; /* 透明度 */
+            z-index: 0; /* 確保在內容下方 */
+        }
+        .shape-top-left {
+            width: 120px;
+            height: 120px;
+            top: -60px;
+            left: -60px;
+            transform: rotate(45deg); /* 旋轉成菱形 */
+        }
+        .shape-bottom-right {
+            width: 150px;
+            height: 150px;
+            bottom: -70px;
+            right: -70px;
+            transform: rotate(20deg);
+            background-color: var(--accent-pink);
+            opacity: 0.1;
+        }
+        .shape-middle-right {
+            width: 80px;
+            height: 80px;
+            top: 25%;
+            right: -40px;
+            background-color: var(--left-column-bg);
+            opacity: 0.1;
+            transform: rotate(60deg);
+        }
+
+        /* 響應式設計：小螢幕時改為單欄 */
+        @media (max-width: 768px) {
+            .resume-container {
+                flex-direction: column;
+                margin: 20px auto;
+                min-height: auto;
+                box-shadow: none; /* 小螢幕移除陰影 */
+            }
+            .left-column, .right-column {
+                flex: auto;
+                width: 100%;
+                padding: 30px 20px;
+            }
+            .left-column {
+                border-radius: 0; /* 移除圓角 */
+            }
+            .name-section {
+                padding: 20px 15px;
+                margin-bottom: 20px;
+            }
+            .name-section h1 {
+                font-size: 2.2em;
+            }
+            .name-section .tagline {
+                font-size: 1.2em;
+            }
+            .summary-section {
+                margin: -30px 20px 20px 20px; /* 小螢幕調整位置 */
+                padding: 20px;
+            }
+            .timeline {
+                margin-left: 0;
+            }
+            .timeline-item::before {
+                left: -25px;
+            }
+            .geometric-shape {
+                display: none; /* 小螢幕移除幾何圖形 */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="resume-container">
+        <div class="geometric-shape shape-top-left"></div>
+        <div class="geometric-shape shape-bottom-right"></div>
+        <div class="geometric-shape shape-middle-right"></div>
+
+        <div class="left-column">
+            
+            <div class="contact-info">
+                <h2>聯絡資訊</h2>
+                <div class="contact-item">
+                    <div class="icon">☏</div>
+                    <span>+886 976 627 056</span>
+                </div>
+                <div class="contact-item">
+                    <div class="icon">✉</div>
+                    <span>C114138112@nkust.edu.tw</span>
+                </div>
+                <div class="contact-item">
+                    <div class="icon">⌂</div>
+                    <span>高雄市楠梓區</span>
+                </div>
+                <div class="contact-item">
+                    <div class="icon">🔗</div>
+                    <a href="https://www.instagram.com/healing_2237/" target="_blank">Instagram</a>
+                </div>
+            </div>
+
+            <div class="skills-section">
+                <h2>核心技能</h2>
+                <ul class="skills-list">
+                    <li><span>電腦操作</span> <span>中等</span></li>
+                    <li><span>會計知識</span> <span>中等</span></li>
+                    <li><span>溝通能力</span> <span>尚佳</span></li>
+                    <li><span>歸納整理</span> <span>尚佳</span></li>
+                    <li><span>外語能力</span> <span>英文尚可</span></li>
+                </ul>
+            </div>
+
+            <div class="hobbies-section">
+                <h2>個人興趣</h2>
+                <div class="hobbies-grid">
+                    <div class="hobby-item">
+                        <div class="icon-placeholder">💃🏻</div>
+                        <span>舞蹈</span>
+                    </div>
+                    <div class="hobby-item">
+                        <div class="icon-placeholder">🎤</div>
+                        <span>唱歌</span>
+                    </div>
+                    <div class="hobby-item">
+                        <div class="icon-placeholder">💸</div>
+                        <span>花錢</span>
+                    </div>
+                    </div>
+            </div>
+
+        </div>
+
+        <div class="right-column">
+            
+            <div class="name-section">
+                <h1>林恩芯</h1>
+                <p class="tagline">平平無奇大學生</p>
+            </div>
+
+            <div class="summary-section">
+                <h2>關於我</h2>
+                <p>
+                    個性認真、有責任感，做事細心且能有效安排時間。平時喜歡學習新事物，特別對語言與商業相關領域有興趣，希望能不斷提升自己的能力。
+
+                </p>
+            </div>
+
+            <section id="experience">
+                <h2>證照</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h3>電腦軟體乙級</h3>
+                        <span class="duration">[114/2]</span>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h3>會計資訊乙級</h3>
+                        <span class="duration">[113/10]</span>
+                        
+                    </div>
+                    <div class="timeline-item">
+                        <h3>會計師公會-會計專業認證</h3>
+                        <span class="duration">[114/4]</span>
+                        
+                    </div>
+                </div>
+            </section>
+
+            <section id="education">
+                <h2>學歷</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h3>[國立嘉義高商] - [國際貿易科]</h3>
+                        <span class="duration">[111/8] - [114/6]</span>
+                        <ul>
+                            <li>畢業專題：[塑膠可以變成寶，不要丟掉好不好]。</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+            
+        </div>
+    </div>
+
+    <footer>
+        <p>本履歷網站由 HTML/CSS 純程式碼建構。靈感來自平面設計風格。</p>
+        <p>&copy; 2025 林恩芯。保留所有權利。</p>
+    </footer>
+
+</body>
+</html>
